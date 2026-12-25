@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  go-judge:
+    build: .
+    image: go-judge-multi-lang
+    container_name: go-judge
+    ports:
+      - "5050:5050"
+    # Privileged is often required for namespaces/cgroups or seccomp
+    privileged: true 
+    security_opt:
+      - seccomp:unconfined
+      - apparmor:unconfined
+    volumes:
+      - ./mount.yaml:/opt/mount.yaml
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 65535
+        hard: 65535
+    pids_limit: -1
+    command: ["-parallelism", "1", "-pre-fork", "0"]
